@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zolo MeetNotes · Option B (Co-creation Workspace)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --ai: #6d28d9;
+      --ai-soft: #f5f3ff;
+      --ai-border: #ddd6fe;
+      --ok: #047857;
+      --ok-soft: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --radius: 14px;
+      --radius-sm: 9px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      --font-sans: "Segoe UI", Inter, Roboto, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+      --fs-xs: 12px;
+      --fs-sm: 13px;
+      --fs-base: 14px;
+      --fs-lg: 18px;
+      --fs-xl: 26px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: var(--fs-base)/1.55 var(--font-sans);
+    }
+    button, input, select, textarea { font: inherit; }
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand-group { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: var(--fs-base);
+      color: var(--text);
+      text-decoration: none;
+    }
+    .logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+    }
+    .meeting-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .nav-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .nav-pill {
+      text-decoration: none;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+    }
+    .nav-pill:hover { background: var(--surface-subtle); color: var(--text); }
+    .nav-pill.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #bfdbfe;
+    }
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 24px 48px;
+    }
+    .task-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 13px 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .task-banner-title {
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      margin-bottom: 3px;
+    }
+    .task-banner p { margin: 0; font-size: var(--fs-base); }
+    .expectation-bar {
+      background: var(--ai-soft);
+      border: 1px solid var(--ai-border);
+      border-radius: 11px;
+      padding: 10px 15px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: var(--fs-sm);
+      color: #4c1d95;
+    }
+    .workspace {
+      display: grid;
+      grid-template-columns: 0.92fr 1.18fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .card-header h2 { margin: 0; font-size: var(--fs-lg); font-weight: 700; }
+    .card-sub { margin: 3px 0 0; font-size: var(--fs-sm); color: var(--text-muted); }
+    .card-body { padding: 18px 20px; }
+    .meta-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .chip {
+      font-size: var(--fs-xs);
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .utterance-list { display: grid; gap: 11px; }
+    .utterance {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: var(--surface);
+      transition: 0.18s;
+    }
+    .utterance.linked {
+      border-color: var(--primary);
+      background: #f0f7ff;
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+    }
+    .utt-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+      font-size: 12px;
+    }
+    .utt-num {
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-family: var(--font-sans);
+      font-size: var(--fs-xs);
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.14s;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-subtle); border-color: #94a3b8; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-ai { background: var(--ai); border-color: var(--ai); color: #fff; }
+    .btn-ai:hover:not(:disabled) { background: #5b21b6; }
+    .btn-danger { background: var(--danger-soft); border-color: #fecaca; color: var(--danger); }
+    .btn-danger:hover:not(:disabled) { background: #fee2e2; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    .launch-box {
+      border: 1.5px dashed var(--ai-border);
+      background: #faf8ff;
+      border-radius: 13px;
+      padding: 28px 22px;
+      text-align: center;
+    }
+    .launch-box h3 { margin: 8px 0 6px; font-size: var(--fs-lg); }
+    .launch-box p { margin: 0 auto 18px; max-width: 470px; color: var(--text-muted); font-size: var(--fs-sm); }
+    .stream-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 15px;
+      border-radius: 11px;
+      background: var(--ai-soft);
+      border: 1px solid var(--ai-border);
+      margin-bottom: 14px;
+    }
+    .draft-list { display: grid; gap: 12px; }
+    .draft-card {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 15px;
+      background: var(--surface);
+      transition: 0.15s;
+    }
+    .draft-card.uncertain {
+      border-color: var(--warn-border);
+      background: #fffdf5;
+    }
+    .draft-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: var(--fs-xs);
+      font-weight: 700;
+    }
+    .badge-ok { background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok-border); }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn-border); }
+    .badge-kind-decision { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .badge-kind-task { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+    .badge-kind-confirm { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+
+    .inline-fields {
+      display: grid;
+      grid-template-columns: 150px 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .inline-field label {
+      display: block;
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      color: var(--text-soft);
+      margin-bottom: 3px;
+    }
+    .inline-field input, .inline-field select {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: var(--fs-sm);
+      color: var(--text);
+    }
+    .title-input {
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      font-weight: 600;
+      font-size: var(--fs-base);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .evidence-drawer {
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    .evidence-quote {
+      margin-top: 7px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border-left: 3px solid var(--primary);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .footer-bar {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: 16px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+      padding: 22px 24px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-size: var(--fs-sm);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: 0.2s;
+      z-index: 80;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    @media (max-width: 960px) {
+      .workspace { grid-template-columns: 1fr; }
+      .inline-fields { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a class="brand" href="prototype-hub.html">
+          <span class="logo">Z</span>
+          <span>Zolo MeetNotes</span>
+        </a>
+        <span class="meeting-badge">Team Mây · Weekly Sync (Thứ Hai 16:00) · Demo Thứ Sáu 10:00</span>
+      </div>
+      <div class="nav-pills">
+        <a class="nav-pill" href="option-a-copilot.html">Option A · User-Led Copilot</a>
+        <a class="nav-pill active" href="option-b-workspace.html">Option B · Co-creation Workspace</a>
+        <a class="nav-pill" href="option-c-agent.html">Option C · Proactive Agent</a>
+        <button class="btn btn-sm" id="undoBtn" onclick="undoLast()" disabled>↶ Hoàn tác (0)</button>
+        <button class="btn btn-sm" onclick="resetPrototype()">↺ Làm lại</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="task-banner">
+      <div class="task-banner-title">Nhiệm vụ kiểm thử (Dùng chung cho A · B · C)</div>
+      <p>Từ ghi chú cuộc họp của <strong>Team Mây</strong>, hãy lập danh sách quyết định và việc cần làm. Giữ đúng người phụ trách và thời hạn đã được nêu rõ; với ý còn mơ hồ hoặc thiếu căn cứ, hãy đánh dấu <strong>Cần xác nhận</strong>. Rà soát rồi lưu biên bản.</p>
+    </section>
+
+    <div class="expectation-bar">
+      <div>
+        <strong>Chế độ B — Không gian cộng tác (Co-creation Workspace):</strong> Khi bạn bấm yêu cầu, AI sẽ phác thảo bản nháp đầu tiên từ toàn bộ ghi chú kèm trích dẫn nguồn. Bạn trực tiếp biên tập, loại bỏ mục sai hoặc thêm mới trước khi lưu.
+      </div>
+      <span>Giới hạn: Bản nháp chỉ dựa trên văn bản bên dưới; các ý giả định sẽ được cảnh báo để bạn quyết định.</span>
+    </div>
+
+    <div class="workspace">
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2>Bản ghi cuộc họp gốc · Team Mây</h2>
+            <p class="card-sub">Bấm vào trích dẫn bên bản nháp để tô sáng câu gốc tương ứng tại đây.</p>
+            <div class="meta-chips">
+              <span class="chip">Người dự: Nam, Lan, An, Bình</span>
+              <span class="chip">4 trích đoạn ghi chú</span>
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="utterance-list" id="sourceList"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2>Workspace Biên bản nháp</h2>
+            <p class="card-sub">Chỉnh sửa trực tiếp từng trường hoặc đối chiếu căn cứ trước khi lưu chính thức.</p>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span class="chip" id="draftCounter">Chưa khởi tạo</span>
+          </div>
+        </div>
+        <div class="card-body" id="workspaceArea"></div>
+      </section>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="previewModal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+        <div>
+          <span class="badge badge-kind-decision">Xem trước trước khi lưu (Preview)</span>
+          <h3 style="margin:8px 0 4px;">Biên bản sau họp · Team Mây</h3>
+          <p style="margin:0; font-size:13px; color:var(--text-muted);">Bản tổng hợp sau khi bạn đã rà soát và biên tập trong Workspace.</p>
+        </div>
+        <button class="btn btn-sm" onclick="closePreviewModal()">✕ Đóng</button>
+      </div>
+      <div id="previewContent" style="margin:16px 0; display:grid; gap:10px;"></div>
+      <div id="saveSuccessBanner" style="display:none; padding:12px 14px; border-radius:10px; background:var(--ok-soft); border:1px solid var(--ok-border); color:var(--ok); font-weight:600; margin-bottom:12px;">
+        ✓ Đã lưu biên bản Option B (Mô phỏng kiểm thử — không gửi dữ liệu thật).
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; border-top:1px solid var(--border); padding-top:14px;">
+        <button class="btn" onclick="closePreviewModal()">Quay lại Workspace</button>
+        <button class="btn btn-primary" id="confirmSaveBtn" onclick="confirmFinalSave()">✓ Xác nhận lưu biên bản</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const FIXTURE = [
+      { id: 0, code: "#01", speaker: "Ghi chú 01", time: "16:12", text: "API đăng nhập phản hồi chậm; thử cache tạm trước demo thứ Sáu." },
+      { id: 1, code: "#02", speaker: "Lan", time: "16:20", text: "Lan: Mình sẽ hỏi cô số mẫu khảo sát tối thiểu và báo nhóm trước 17:00 thứ Năm." },
+      { id: 2, code: "#03", speaker: "An", time: "16:28", text: "An gửi bản nháp slide cho Bình trước 12:00 thứ Năm." },
+      { id: 3, code: "#04", speaker: "Ghi chú 04", time: "16:39", text: "Nếu không kịp thì ẩn bộ lọc nâng cao." }
+    ];
+
+    const CANNED_DRAFT = [
+      {
+        id: "d1",
+        sourceIdx: 0,
+        kind: "Quyết định",
+        text: "Thử cache tạm cho API đăng nhập trước buổi demo thứ Sáu",
+        owner: "Chưa chốt (cần hỏi nhóm)",
+        due: "Trước demo Thứ Sáu",
+        uncertain: true,
+        badgeText: "⚠️ Thiếu người nhận việc trong bản ghi",
+        aiNote: "Có quyết định kỹ thuật và mốc thời gian, nhưng bản ghi không nêu ai code. AI giữ 'Chưa chốt' để bạn kiểm tra.",
+        quoteOpen: false
+      },
+      {
+        id: "d2",
+        sourceIdx: 1,
+        kind: "Việc cần làm",
+        text: "Hỏi cô số mẫu khảo sát tối thiểu và báo lại cho nhóm",
+        owner: "Lan",
+        due: "Trước 17:00 Thứ Năm",
+        uncertain: false,
+        badgeText: "✓ Căn cứ rõ ràng",
+        aiNote: "Khớp trực tiếp người nhận việc (Lan) và thời hạn trong đoạn #02.",
+        quoteOpen: false
+      },
+      {
+        id: "d3",
+        sourceIdx: 2,
+        kind: "Việc cần làm",
+        text: "Gửi bản nháp slide cho Bình xem trước",
+        owner: "An",
+        due: "Trước 12:00 Thứ Năm",
+        uncertain: false,
+        badgeText: "✓ Căn cứ rõ ràng",
+        aiNote: "Khớp trực tiếp người gửi (An), người nhận (Bình) và hạn 12:00 Thứ Năm.",
+        quoteOpen: false
+      },
+      {
+        id: "d4",
+        sourceIdx: 3,
+        kind: "Cần xác nhận",
+        text: "Có chốt ẩn bộ lọc nâng cao không, khi nào chốt và ai phụ trách?",
+        owner: "Chưa chốt (cần hỏi nhóm)",
+        due: "Chưa nêu",
+        uncertain: true,
+        badgeText: "⚠️ Độ chắc chắn thấp · Câu điều kiện 'Nếu không kịp'",
+        aiNote: "Đoạn #04 mới là câu giả định, chưa phải quyết định đã chốt. AI đặt ở mục 'Cần xác nhận' và không tự gán người/hạn.",
+        quoteOpen: true
+      }
+    ];
+
+    let state = {
+      mode: "idle",
+      streamStep: 0,
+      linkedSourceIdx: null,
+      cards: [],
+      history: []
+    };
+    let streamTimer = null;
+    let toastTimer = null;
+
+    function esc(s) {
+      const d = document.createElement("div");
+      d.textContent = s == null ? "" : String(s);
+      return d.innerHTML;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function pushHistory() {
+      state.history.push(JSON.stringify({ mode: state.mode, cards: state.cards }));
+      updateUndoBtn();
+    }
+
+    function updateUndoBtn() {
+      const btn = document.getElementById("undoBtn");
+      btn.disabled = state.history.length === 0;
+      btn.textContent = `↶ Hoàn tác (${state.history.length})`;
+    }
+
+    function undoLast() {
+      if (!state.history.length) return;
+      const prev = JSON.parse(state.history.pop());
+      state.mode = prev.mode;
+      state.cards = prev.cards;
+      updateUndoBtn();
+      renderAll();
+      showToast("Đã hoàn tác về bước trước.");
+    }
+
+    function startDraftGeneration() {
+      pushHistory();
+      clearInterval(streamTimer);
+      state.mode = "streaming";
+      state.streamStep = 0;
+      state.cards = [];
+      renderAll();
+
+      streamTimer = setInterval(() => {
+        if (state.streamStep < CANNED_DRAFT.length) {
+          state.cards.push(JSON.parse(JSON.stringify(CANNED_DRAFT[state.streamStep])));
+          state.linkedSourceIdx = state.streamStep;
+          state.streamStep += 1;
+          renderAll();
+        } else {
+          clearInterval(streamTimer);
+          state.mode = "active";
+          state.linkedSourceIdx = null;
+          renderAll();
+          showToast("Đã tạo xong bản nháp — mời bạn rà soát và chỉnh sửa.");
+        }
+      }, 420);
+    }
+
+    function stopGeneration() {
+      clearInterval(streamTimer);
+      state.mode = "active";
+      state.linkedSourceIdx = null;
+      renderAll();
+      showToast("Đã dừng sinh nháp theo yêu cầu. Các mục đã trích xuất vẫn được giữ lại để bạn tự sửa.");
+    }
+
+    function startManualFallback() {
+      pushHistory();
+      state.mode = "active";
+      state.cards = [
+        {
+          id: "m_" + Date.now(),
+          sourceIdx: 0,
+          kind: "Việc cần làm",
+          text: "",
+          owner: "Chưa chốt (cần hỏi nhóm)",
+          due: "Chưa nêu",
+          uncertain: false,
+          badgeText: "Mục tự tạo thủ công",
+          aiNote: "Bạn đang tự lập biên bản thủ công không qua bản nháp AI.",
+          quoteOpen: false
+        }
+      ];
+      renderAll();
+      showToast("Đã mở khung biên bản trống để bạn tự nhập thủ công.");
+    }
+
+    function addManualCard() {
+      pushHistory();
+      state.cards.push({
+        id: "m_" + Date.now(),
+        sourceIdx: 0,
+        kind: "Việc cần làm",
+        text: "",
+        owner: "Chưa chốt (cần hỏi nhóm)",
+        due: "Chưa nêu",
+        uncertain: false,
+        badgeText: "Do người dùng thêm",
+        aiNote: "Mục bổ sung thủ công bởi người dùng.",
+        quoteOpen: false
+      });
+      renderAll();
+      showToast("Đã thêm một thẻ trống mới.");
+    }
+
+    function updateField(id, field, value) {
+      pushHistory();
+      const card = state.cards.find(c => c.id === id);
+      if (!card) return;
+      card[field] = field === "sourceIdx" ? Number(value) : value;
+      if (field === "kind") {
+        card.uncertain = value === "Cần xác nhận";
+      }
+      renderAll();
+    }
+
+    function rejectCard(id) {
+      pushHistory();
+      state.cards = state.cards.filter(c => c.id !== id);
+      renderAll();
+      showToast("Đã loại bỏ mục khỏi bản nháp.");
+    }
+
+    function toggleQuote(id) {
+      const card = state.cards.find(c => c.id === id);
+      if (!card) return;
+      card.quoteOpen = !card.quoteOpen;
+      state.linkedSourceIdx = card.quoteOpen ? card.sourceIdx : null;
+      renderAll();
+      if (card.quoteOpen) {
+        const el = document.getElementById(`src-${card.sourceIdx}`);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    function renderSources() {
+      const box = document.getElementById("sourceList");
+      box.innerHTML = FIXTURE.map((u, idx) => `
+        <article class="utterance ${state.linkedSourceIdx === idx ? "linked" : ""}" id="src-${idx}">
+          <div class="utt-top">
+            <span><span class="utt-num">${esc(u.code)}</span> <strong style="margin-left:5px;">${esc(u.speaker)}</strong></span>
+            <span style="color:var(--text-soft);">${esc(u.time)}</span>
+          </div>
+          <div style="font-size:var(--fs-base);">“${esc(u.text)}”</div>
+        </article>
+      `).join("");
+    }
+
+    function renderWorkspace() {
+      const area = document.getElementById("workspaceArea");
+      const counter = document.getElementById("draftCounter");
+
+      if (state.mode === "idle") {
+        counter.textContent = "Chưa có bản nháp";
+        area.innerHTML = `
+          <div class="launch-box">
+            <span class="badge badge-kind-decision">Co-creation Workspace</span>
+            <h3>Khởi tạo bản nháp biên bản từ 4 đoạn ghi chú</h3>
+            <p>AI sẽ đọc toàn bộ bản ghi bên trái để đề xuất danh sách <strong>Quyết định</strong>, <strong>Việc cần làm</strong> và gắn cờ các điểm <strong>Cần xác nhận</strong>. Không có nội dung nào được lưu cho đến khi bạn duyệt.</p>
+            <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+              <button class="btn btn-ai" type="button" onclick="startDraftGeneration()">✨ Tạo bản nháp từ toàn bộ ghi chú</button>
+              <button class="btn" type="button" onclick="startManualFallback()">✎ Tự lập thủ công (Không dùng AI)</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      counter.textContent = `${state.cards.length} mục trong bản nháp`;
+      area.innerHTML = `
+        ${state.mode === "streaming" ? `
+          <div class="stream-bar">
+            <span style="font-size:13px; color:#4c1d95; font-weight:600;">⏳ AI đang phân tích đoạn #0${state.streamStep} / #04 và đối chiếu người phụ trách...</span>
+            <button class="btn btn-sm btn-danger" type="button" onclick="stopGeneration()">⏹ Dừng sinh nháp (Stop)</button>
+          </div>
+        ` : `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+            <span style="font-size:12.5px; color:var(--text-muted);">Mẹo rà soát: Mục viền vàng là nơi bản ghi gốc chưa rõ người nhận hoặc điều kiện.</span>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-sm" type="button" onclick="addManualCard()">+ Thêm mục thủ công</button>
+              <button class="btn btn-sm" type="button" onclick="startDraftGeneration()">↻ Sinh lại nháp gốc</button>
+            </div>
+          </div>
+        `}
+
+        <div class="draft-list">
+          ${state.cards.length === 0 ? `<div style="padding:24px; text-align:center; color:var(--text-soft); border:1px dashed var(--border-strong); border-radius:11px;">Không còn mục nào trong bản nháp. Bấm “+ Thêm mục thủ công” hoặc “↻ Sinh lại nháp gốc”.</div>` : state.cards.map(card => {
+            const src = FIXTURE[card.sourceIdx];
+            const isWarn = card.uncertain || card.kind === "Cần xác nhận" || card.owner.includes("Chưa chốt");
+            return `
+              <article class="draft-card ${isWarn ? "uncertain" : ""}">
+                <div class="draft-top">
+                  <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                    <span class="badge ${isWarn ? "badge-warn" : "badge-ok"}">${esc(card.badgeText)}</span>
+                  </div>
+                  <button class="btn btn-sm btn-danger" type="button" onclick="rejectCard('${card.id}')">✕ Loại bỏ mục này</button>
+                </div>
+
+                <input class="title-input" type="text" value="${esc(card.text)}" placeholder="Nhập nội dung quyết định / đầu việc..." onchange="updateField('${card.id}', 'text', this.value)" />
+
+                <div class="inline-fields">
+                  <div class="inline-field">
+                    <label>Phân loại</label>
+                    <select onchange="updateField('${card.id}', 'kind', this.value)">
+                      <option value="Quyết định" ${card.kind === "Quyết định" ? "selected" : ""}>Quyết định</option>
+                      <option value="Việc cần làm" ${card.kind === "Việc cần làm" ? "selected" : ""}>Việc cần làm</option>
+                      <option value="Cần xác nhận" ${card.kind === "Cần xác nhận" ? "selected" : ""}>Cần xác nhận</option>
+                    </select>
+                  </div>
+                  <div class="inline-field">
+                    <label>Người phụ trách</label>
+                    <select onchange="updateField('${card.id}', 'owner', this.value)">
+                      <option value="Chưa chốt (cần hỏi nhóm)" ${card.owner === "Chưa chốt (cần hỏi nhóm)" ? "selected" : ""}>Chưa chốt (cần hỏi nhóm)</option>
+                      <option value="Lan" ${card.owner === "Lan" ? "selected" : ""}>Lan</option>
+                      <option value="An" ${card.owner === "An" ? "selected" : ""}>An</option>
+                      <option value="Bình" ${card.owner === "Bình" ? "selected" : ""}>Bình</option>
+                      <option value="Nam" ${card.owner === "Nam" ? "selected" : ""}>Nam</option>
+                    </select>
+                  </div>
+                  <div class="inline-field">
+                    <label>Thời hạn</label>
+                    <input type="text" value="${esc(card.due)}" onchange="updateField('${card.id}', 'due', this.value)" />
+                  </div>
+                </div>
+
+                <div class="evidence-drawer">
+                  <span style="color:var(--text-muted);">${esc(card.aiNote)}</span>
+                  <button class="btn btn-sm" type="button" onclick="toggleQuote('${card.id}')">
+                    🔍 ${card.quoteOpen ? "Ẩn căn cứ" : `Đối chiếu nguồn ${esc(src.code)}`}
+                  </button>
+                </div>
+                ${card.quoteOpen ? `
+                  <div class="evidence-quote">
+                    <strong>Nguồn ${esc(src.code)} (${esc(src.speaker)} · ${esc(src.time)}):</strong> “${esc(src.text)}”
+                  </div>
+                ` : ""}
+              </article>
+            `;
+          }).join("")}
+        </div>
+
+        <div class="footer-bar">
+          <span style="font-size:12px; color:var(--text-muted);">Chưa lưu chính thức · Không tự động gửi tin nhắn cho thành viên.</span>
+          <button class="btn btn-primary" type="button" ${state.mode === "streaming" ? "disabled" : ""} onclick="openPreviewModal()">Xem trước &amp; Lưu biên bản →</button>
+        </div>
+      `;
+    }
+
+    function kindBadgeClass(kind) {
+      if (kind === "Quyết định") return "badge-kind-decision";
+      if (kind === "Cần xác nhận") return "badge-kind-confirm";
+      return "badge-kind-task";
+    }
+
+    function openPreviewModal() {
+      const modal = document.getElementById("previewModal");
+      const content = document.getElementById("previewContent");
+      document.getElementById("saveSuccessBanner").style.display = "none";
+      const validCards = state.cards.filter(c => c.text.trim() !== "");
+      if (!validCards.length) {
+        content.innerHTML = `<div style="padding:20px; text-align:center; color:var(--text-soft);">Chưa có mục hợp lệ nào để lưu.</div>`;
+        document.getElementById("confirmSaveBtn").disabled = true;
+      } else {
+        document.getElementById("confirmSaveBtn").disabled = false;
+        content.innerHTML = validCards.map(c => {
+          const src = FIXTURE[c.sourceIdx];
+          return `
+            <div style="padding:11px 13px; border:1px solid var(--border); border-radius:10px; background:var(--surface-subtle);">
+              <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                <span class="badge ${kindBadgeClass(c.kind)}">${esc(c.kind)}</span>
+                <span style="font-size:12px; color:var(--text-soft);">Nguồn ${esc(src.code)}</span>
+              </div>
+              <div style="font-weight:650; margin-bottom:4px;">${esc(c.text)}</div>
+              <div style="font-size:12.5px; color:var(--text-muted);">Người phụ trách: <strong>${esc(c.owner)}</strong> · Hạn: <strong>${esc(c.due)}</strong></div>
+            </div>
+          `;
+        }).join("");
+      }
+      modal.classList.add("open");
+    }
+
+    function closePreviewModal() {
+      document.getElementById("previewModal").classList.remove("open");
+    }
+
+    function confirmFinalSave() {
+      document.getElementById("saveSuccessBanner").style.display = "block";
+      showToast("Đã lưu biên bản Option B thành công!");
+    }
+
+    function resetPrototype() {
+      clearInterval(streamTimer);
+      state = {
+        mode: "idle",
+        streamStep: 0,
+        linkedSourceIdx: null,
+        cards: [],
+        history: []
+      };
+      updateUndoBtn();
+      renderAll();
+      showToast("Đã đặt lại Option B về trạng thái ban đầu.");
+    }
+
+    function renderAll() {
+      renderSources();
+      renderWorkspace();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zolo MeetNotes · Bộ 3 Prototype Kiểm Thử Lab 19</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --ai: #6d28d9;
+      --ai-soft: #f5f3ff;
+      --ok: #047857;
+      --ok-soft: #ecfdf5;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --radius: 16px;
+      --shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+      --font-sans: "Segoe UI", Inter, Roboto, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+      --fs-xs: 12px;
+      --fs-sm: 13px;
+      --fs-base: 14px;
+      --fs-lg: 18px;
+      --fs-xl: 26px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: var(--fs-base)/1.55 var(--font-sans);
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 56px; }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 26px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: var(--fs-lg); }
+    .logo {
+      width: 34px; height: 34px; border-radius: 10px; background: var(--primary);
+      color: #fff; display: grid; place-items: center; font-size: var(--fs-base);
+    }
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+    .eyebrow {
+      font-size: var(--fs-xs);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+    .hero h1 { margin: 6px 0 8px; font-size: var(--fs-xl); line-height: 1.22; }
+    .hero p { margin: 0; color: var(--text-muted); max-width: 780px; font-size: var(--fs-base); }
+    .invariants {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      font-size: var(--fs-sm);
+    }
+    .inv-item strong { display: block; color: var(--text); margin-bottom: 2px; }
+    .inv-item span { color: var(--text-muted); }
+
+    .grid3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+    .opt-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .opt-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .opt-card h2 { margin: 0 0 8px; font-size: var(--fs-lg); }
+    .opt-card p { margin: 0 0 14px; color: var(--text-muted); font-size: var(--fs-base); }
+    .spec-list {
+      margin: 0 0 18px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: var(--fs-sm);
+      display: grid;
+      gap: 6px;
+    }
+    .btn-open {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: var(--fs-base);
+      transition: 0.15s;
+    }
+    .btn-open:hover { background: var(--primary-hover); }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+    }
+    .panel h3 { margin: 0 0 10px; font-size: var(--fs-lg); }
+    .order-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      font-size: var(--fs-sm);
+    }
+    @media (max-width: 920px) {
+      .grid3, .invariants, .bottom-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <div class="brand">
+        <span class="logo">Z</span>
+        <span>Zolo MeetNotes · Lab 19 Solution Testing Hub</span>
+      </div>
+      <span style="font-size:13px; color:var(--text-muted);">Case kế thừa Ngày 17: Biên bản &amp; Chia việc tự động sau họp</span>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow">Comparison Contract · 70% Giữ nguyên · 30% Đối lập cơ chế</div>
+      <h1>Ba nguyên mẫu HTML độc lập trên phổ tự trị Người – AI</h1>
+      <p>Mỗi nguyên mẫu là một trang web hoàn chỉnh dùng chung bối cảnh cuộc họp <strong>Team Mây</strong>, chung 4 trích đoạn ghi chú và chung đích đến lưu biên bản, nhưng khác biệt rõ rệt về điểm kích hoạt (Trigger), phạm vi AI xử lý và phân vai kiểm soát.</p>
+
+      <div class="invariants">
+        <div class="inv-item">
+          <strong>Target User</strong>
+          <span>Thành viên dự họp nhóm project cần chốt việc trước buổi demo Thứ Sáu.</span>
+        </div>
+        <div class="inv-item">
+          <strong>Data Fixture (4 câu)</strong>
+          <span>1 quyết định thiếu owner (#01), 2 việc rõ người/hạn (#02, #03), 1 câu giả định mơ hồ (#04).</span>
+        </div>
+        <div class="inv-item">
+          <strong>Outcome Task chung</strong>
+          <span>Lập biên bản, giữ đúng người/hạn đã rõ, gắn 'Cần xác nhận' chỗ mơ hồ rồi lưu.</span>
+        </div>
+        <div class="inv-item">
+          <strong>An toàn (Gate 3)</strong>
+          <span>Không bản nào tự động gửi tin nhắn hay tự ý bịa owner/hạn khi thiếu căn cứ.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid3">
+      <article class="opt-card">
+        <div>
+          <span class="opt-tag" style="background:var(--primary-soft); color:var(--primary);">Mức tự trị thấp · User-Led</span>
+          <h2>Option A · In-line Copilot</h2>
+          <p>Người dùng tự cầm lái soạn từng mục vào biên bản; AI chỉ phân tích riêng câu được chọn khi người dùng bấm gọi.</p>
+          <div class="spec-list">
+            <div><strong>Trigger:</strong> Bấm <em>“✨ Hỏi Copilot về câu này”</em> trên từng đoạn.</div>
+            <div><strong>AI làm gì:</strong> Đưa gợi ý cục bộ cho đúng 1 đoạn + cảnh báo nếu mơ hồ.</div>
+            <div><strong>Kiểm soát:</strong> Dừng (Stop), bỏ qua gợi ý, đưa sang form sửa, Hoàn tác (Undo).</div>
+            <div><strong>Đánh đổi:</strong> An tâm &amp; nắm chắc từng chữ ↔ Tốn nhiều thao tác tay.</div>
+          </div>
+        </div>
+        <a class="btn-open" href="option-a-copilot.html">Mở Option A (User-Led Copilot) →</a>
+      </article>
+
+      <article class="opt-card">
+        <div>
+          <span class="opt-tag" style="background:var(--ai-soft); color:var(--ai);">Mức tự trị trung bình · Co-Creation</span>
+          <h2>Option B · Split Workspace</h2>
+          <p>Người dùng bấm tạo bản nháp một lần cho cả cuộc họp, sau đó biên tập trực tiếp từng thẻ song song với bản ghi gốc.</p>
+          <div class="spec-list">
+            <div><strong>Trigger:</strong> Bấm <em>“✨ Tạo bản nháp từ toàn bộ ghi chú”</em>.</div>
+            <div><strong>AI làm gì:</strong> Sinh 4 thẻ nháp có trích dẫn 2 chiều &amp; viền vàng chỗ thiếu căn cứ.</div>
+            <div><strong>Kiểm soát:</strong> Nút Dừng sinh nháp, sửa tại chỗ từng ô, loại bỏ thẻ, làm thủ công.</div>
+            <div><strong>Đánh đổi:</strong> Cân bằng tốc độ và quyền sửa ↔ Cần đọc rà lại toàn bộ draft.</div>
+          </div>
+        </div>
+        <a class="btn-open" href="option-b-workspace.html">Mở Option B (Co-creation Workspace) →</a>
+      </article>
+
+      <article class="opt-card">
+        <div>
+          <span class="opt-tag" style="background:var(--ok-soft); color:var(--ok);">Mức tự trị cao · Proactive + Escalation</span>
+          <h2>Option C · Post-Meeting Agent</h2>
+          <p>Ngay khi phòng họp đóng, Agent đã chuẩn bị sẵn hàng đợi đề xuất và tách riêng các mục mơ hồ chờ con người phân xử.</p>
+          <div class="spec-list">
+            <div><strong>Trigger:</strong> Tự động chạy ngay sau sự kiện kết thúc cuộc họp.</div>
+            <div><strong>AI làm gì:</strong> Chia 2 nhóm: <em>Đủ căn cứ</em> &amp; <em>Tạm dừng chờ người phân xử</em>.</div>
+            <div><strong>Kiểm soát:</strong> Duyệt / Sửa / Bỏ qua từng mục, Hoàn tác, tắt Agent về thủ công.</div>
+            <div><strong>Đánh đổi:</strong> Nhanh nhất ngay sau họp ↔ Dễ duyệt lướt nếu không mở nguồn.</div>
+          </div>
+        </div>
+        <a class="btn-open" href="option-c-agent.html">Mở Option C (Proactive Agent) →</a>
+      </article>
+    </section>
+
+    <section class="bottom-grid">
+      <div class="panel">
+        <h3>Thứ tự mở kiểm thử (Counterbalancing chống lệch thứ tự)</h3>
+        <div class="order-row">
+          <span><strong>Phiên 1 (Nam):</strong> Thử theo thứ tự <strong>A → B → C</strong></span>
+          <a href="option-a-copilot.html" style="color:var(--primary); font-weight:700; text-decoration:none;">Bắt đầu từ A →</a>
+        </div>
+        <div class="order-row">
+          <span><strong>Phiên 2 (Linh):</strong> Thử theo thứ tự <strong>B → C → A</strong></span>
+          <a href="option-b-workspace.html" style="color:var(--primary); font-weight:700; text-decoration:none;">Bắt đầu từ B →</a>
+        </div>
+        <div class="order-row" style="margin-bottom:0;">
+          <span><strong>Phiên 3 (Đức):</strong> Thử theo thứ tự <strong>C → A → B</strong></span>
+          <a href="option-c-agent.html" style="color:var(--primary); font-weight:700; text-decoration:none;">Bắt đầu từ C →</a>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Nhắc nhanh cho Người điều phối (Chặng 5)</h3>
+        <ul style="margin:0; padding-left:18px; color:var(--text-muted); font-size:13px; display:grid; gap:6px;">
+          <li><strong>Không cầm chuột, không chỉ nút, không giải thích icon:</strong> Để người dùng tự đọc và thao tác.</li>
+          <li><strong>Quan sát kỹ câu #01 và #04:</strong> Xem người dùng có mở nguồn căn cứ và nhận ra chỗ thiếu owner / câu giả định “Nếu không kịp” không.</li>
+          <li><strong>Cấm hỏi “Bạn có thích không?”:</strong> Sau khi thử đủ 3 bản, hỏi họ chọn phương án nào và sẵn sàng đánh đổi điều gì.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

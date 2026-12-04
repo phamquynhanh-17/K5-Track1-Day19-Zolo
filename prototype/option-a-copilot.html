@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zolo MeetNotes · Option A (User-Led Copilot)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --ai: #6d28d9;
+      --ai-soft: #f5f3ff;
+      --ai-border: #ddd6fe;
+      --ok: #047857;
+      --ok-soft: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --radius: 14px;
+      --radius-sm: 9px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      --font-sans: "Segoe UI", Inter, Roboto, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+      --fs-xs: 12px;
+      --fs-sm: 13px;
+      --fs-base: 14px;
+      --fs-lg: 18px;
+      --fs-xl: 26px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: var(--fs-base)/1.55 var(--font-sans);
+    }
+    button, input, select, textarea { font: inherit; }
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand-group { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: var(--fs-base);
+      color: var(--text);
+      text-decoration: none;
+    }
+    .logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+    }
+    .meeting-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .nav-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .nav-pill {
+      text-decoration: none;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+    }
+    .nav-pill:hover { background: var(--surface-subtle); color: var(--text); }
+    .nav-pill.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #bfdbfe;
+    }
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 24px 48px;
+    }
+    .task-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 13px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: var(--shadow);
+    }
+    .task-banner-title {
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      margin-bottom: 3px;
+    }
+    .task-banner p { margin: 0; color: var(--text); font-size: var(--fs-base); }
+    .expectation-bar {
+      background: var(--ai-soft);
+      border: 1px solid var(--ai-border);
+      border-radius: 11px;
+      padding: 10px 15px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: var(--fs-sm);
+      color: #4c1d95;
+    }
+    .expectation-bar strong { font-weight: 700; }
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .card-header h2 {
+      margin: 0;
+      font-size: var(--fs-lg);
+      font-weight: 700;
+    }
+    .card-sub {
+      margin: 3px 0 0;
+      font-size: var(--fs-sm);
+      color: var(--text-muted);
+    }
+    .card-body { padding: 18px 20px; }
+    .meta-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .chip {
+      font-size: var(--fs-xs);
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .utterance-list { display: grid; gap: 12px; }
+    .utterance {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      background: var(--surface);
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+    .utterance.selected {
+      border-color: var(--primary);
+      background: #f8fbff;
+    }
+    .utterance.flash-source {
+      border-color: var(--warn);
+      background: var(--warn-soft);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+    }
+    .utt-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .utt-speaker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .utt-num {
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-family: var(--font-sans);
+      font-size: var(--fs-xs);
+      color: var(--text-muted);
+    }
+    .utt-time { font-size: var(--fs-xs); color: var(--text-soft); font-weight: 500; }
+    .utt-text {
+      font-size: var(--fs-base);
+      color: var(--text);
+      margin: 0 0 10px;
+    }
+    .utt-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.14s;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-subtle); border-color: #94a3b8; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-ai {
+      background: var(--ai-soft);
+      border-color: var(--ai-border);
+      color: var(--ai);
+    }
+    .btn-ai:hover:not(:disabled) { background: #ede9fe; border-color: #c4b5fd; }
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+    .btn-danger:hover:not(:disabled) { background: #fee2e2; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .copilot-popover {
+      margin-top: 11px;
+      border: 1px solid var(--ai-border);
+      background: var(--ai-soft);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .copilot-popover.uncertain {
+      background: var(--warn-soft);
+      border-color: var(--warn-border);
+    }
+    .copilot-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: var(--fs-xs);
+      font-weight: 700;
+    }
+    .badge-ok { background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok-border); }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn-border); }
+    .badge-kind-decision { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .badge-kind-task { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+    .badge-kind-confirm { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+
+    .copilot-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 12px;
+      font-size: var(--fs-sm);
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: 8px;
+      padding: 9px 11px;
+      margin: 8px 0 10px;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+    }
+    .copilot-grid div span { color: var(--text-soft); display: block; font-size: var(--fs-xs); }
+    .copilot-grid div strong { color: var(--text); }
+
+    .composer {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+    .composer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: var(--fs-sm);
+      font-weight: 700;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: var(--fs-xs); font-weight: 600; color: var(--text-muted); }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: var(--fs-base);
+    }
+    .field textarea { resize: vertical; min-height: 54px; }
+    .saved-list { display: grid; gap: 10px; }
+    .saved-item {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 14px;
+      background: var(--surface);
+    }
+    .saved-item.needs-confirm {
+      border-color: var(--warn-border);
+      background: #fffdf5;
+    }
+    .saved-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .saved-title { font-weight: 700; font-size: var(--fs-base); margin: 4px 0 6px; }
+    .saved-meta {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: var(--fs-xs);
+      color: var(--text-muted);
+    }
+    .source-link {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--primary);
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      font-weight: 600;
+      text-align: left;
+    }
+    .source-link:hover { text-decoration: underline; }
+    .empty-box {
+      padding: 26px 16px;
+      text-align: center;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 11px;
+      color: var(--text-soft);
+      font-size: 13px;
+    }
+    .footer-bar {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: 16px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+      padding: 22px 24px;
+    }
+    .modal h3 { margin: 0 0 6px; font-size: var(--fs-lg); }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-size: var(--fs-sm);
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: 0.2s;
+      z-index: 80;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    @media (max-width: 940px) {
+      .workspace { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a class="brand" href="prototype-hub.html">
+          <span class="logo">Z</span>
+          <span>Zolo MeetNotes</span>
+        </a>
+        <span class="meeting-badge">Team Mây · Weekly Sync (Thứ Hai 16:00) · Demo Thứ Sáu 10:00</span>
+      </div>
+      <div class="nav-pills">
+        <a class="nav-pill active" href="option-a-copilot.html">Option A · User-Led Copilot</a>
+        <a class="nav-pill" href="option-b-workspace.html">Option B · Co-creation Workspace</a>
+        <a class="nav-pill" href="option-c-agent.html">Option C · Proactive Agent</a>
+        <button class="btn btn-sm" id="undoBtn" onclick="undoLast()" disabled>↶ Hoàn tác (0)</button>
+        <button class="btn btn-sm" onclick="resetPrototype()">↺ Làm lại</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="task-banner">
+      <div>
+        <div class="task-banner-title">Nhiệm vụ kiểm thử (Dùng chung cho A · B · C)</div>
+        <p>Từ ghi chú cuộc họp của <strong>Team Mây</strong>, hãy lập danh sách quyết định và việc cần làm. Giữ đúng người phụ trách và thời hạn đã được nêu rõ; với ý còn mơ hồ hoặc thiếu căn cứ, hãy đánh dấu <strong>Cần xác nhận</strong>. Rà soát rồi lưu biên bản.</p>
+      </div>
+    </section>
+
+    <div class="expectation-bar">
+      <div>
+        <strong>Chế độ A — Người dùng chủ động &amp; Copilot tại chỗ:</strong> AI <u>không</u> tự quét toàn bộ cuộc họp và <u>không</u> tự thêm việc. Bạn tự ghi mục mới hoặc bấm gọi Copilot phân tích riêng từng câu bạn chọn.
+      </div>
+      <span>Giới hạn: AI không tự suy diễn người phụ trách/hạn nếu câu gốc không nói rõ.</span>
+    </div>
+
+    <div class="workspace">
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2>Bản ghi cuộc họp · Team Mây</h2>
+            <p class="card-sub">Chọn một đoạn để gắn căn cứ vào form hoặc gọi AI phân tích riêng đoạn đó.</p>
+            <div class="meta-chips">
+              <span class="chip">Người dự: Nam, Lan, An, Bình</span>
+              <span class="chip">4 trích đoạn ghi chú</span>
+              <span class="chip">Chưa lưu biên bản</span>
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="utterance-list" id="utteranceList"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2>Biên bản &amp; Việc sau họp của bạn</h2>
+            <p class="card-sub">Bạn toàn quyền nhập, sửa nội dung từ gợi ý AI hoặc thêm mục thủ công.</p>
+          </div>
+          <span class="chip" id="countBadge">0 mục đã ghi</span>
+        </div>
+        <div class="card-body">
+          <div class="composer">
+            <div class="composer-head">
+              <span id="formHeading">Soạn mục mới (Thủ công hoặc từ gợi ý Copilot)</span>
+              <button class="btn btn-sm" type="button" onclick="clearForm()">Xoá trắng form</button>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="fKind">Phân loại mục</label>
+                <select id="fKind">
+                  <option value="Việc cần làm">Việc cần làm</option>
+                  <option value="Quyết định">Quyết định đã chốt</option>
+                  <option value="Cần xác nhận">Cần xác nhận lại với nhóm</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fSource">Căn cứ từ đoạn ghi chú</label>
+                <select id="fSource">
+                  <option value="0">#01 · Ghi chú 01 (API đăng nhập...)</option>
+                  <option value="1">#02 · Lan (Hỏi cô số mẫu khảo sát...)</option>
+                  <option value="2">#03 · An (Gửi bản nháp slide...)</option>
+                  <option value="3">#04 · Ghi chú 04 (Nếu không kịp thì ẩn...)</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label for="fText">Nội dung quyết định / đầu việc</label>
+                <textarea id="fText" placeholder="Nhập nội dung công việc, quyết định hoặc câu hỏi cần nhóm xác nhận..."></textarea>
+              </div>
+              <div class="field">
+                <label for="fOwner">Người phụ trách</label>
+                <select id="fOwner">
+                  <option value="Chưa chốt (cần hỏi nhóm)">Chưa chốt (cần hỏi nhóm)</option>
+                  <option value="Lan">Lan</option>
+                  <option value="An">An</option>
+                  <option value="Bình">Bình</option>
+                  <option value="Nam">Nam</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fDue">Thời hạn</label>
+                <input id="fDue" type="text" placeholder="VD: 17:00 Thứ Năm / Chưa nêu" value="Chưa nêu" />
+              </div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span style="font-size:12px; color:var(--text-soft);" id="formHelper">Bạn có thể tự nhập trực tiếp mà không cần gọi AI.</span>
+              <button class="btn btn-primary" type="button" id="submitItemBtn" onclick="saveFormItem()">+ Thêm vào biên bản</button>
+            </div>
+          </div>
+
+          <div id="savedList" class="saved-list"></div>
+
+          <div class="footer-bar">
+            <span style="font-size:12px; color:var(--text-muted);">Chưa có tin nhắn hay phân công nào được gửi tự động.</span>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-primary" type="button" onclick="openPreviewModal()">Xem trước &amp; Lưu biên bản →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="previewModal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+        <div>
+          <span class="badge badge-kind-decision">Xem trước trước khi lưu (Preview)</span>
+          <h3 style="margin-top:8px;">Biên bản sau họp · Team Mây</h3>
+          <p style="margin:0; font-size:13px; color:var(--text-muted);">Kiểm tra lại người phụ trách, hạn và các điểm đánh dấu cần xác nhận trước khi chốt.</p>
+        </div>
+        <button class="btn btn-sm" onclick="closePreviewModal()">✕ Đóng</button>
+      </div>
+      <div id="previewContent" style="margin:16px 0; display:grid; gap:10px;"></div>
+      <div id="saveSuccessBanner" style="display:none; padding:12px 14px; border-radius:10px; background:var(--ok-soft); border:1px solid var(--ok-border); color:var(--ok); font-weight:600; margin-bottom:12px;">
+        ✓ Đã lưu biên bản cuộc họp (Mô phỏng kiểm thử — không gửi dữ liệu thật). Bạn có thể đóng cửa sổ để chỉnh sửa tiếp hoặc chuyển sang Option khác.
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; border-top:1px solid var(--border); padding-top:14px;">
+        <button class="btn" onclick="closePreviewModal()">Quay lại chỉnh sửa</button>
+        <button class="btn btn-primary" id="confirmSaveBtn" onclick="confirmFinalSave()">✓ Xác nhận lưu biên bản</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const FIXTURE = [
+      {
+        id: 0,
+        code: "#01",
+        speaker: "Ghi chú 01",
+        time: "16:12",
+        text: "API đăng nhập phản hồi chậm; thử cache tạm trước demo thứ Sáu.",
+        aiSuggestion: {
+          kind: "Quyết định",
+          text: "Thử giải pháp cache tạm cho API đăng nhập trước buổi demo thứ Sáu",
+          owner: "Chưa chốt (cần hỏi nhóm)",
+          due: "Trước demo Thứ Sáu (10:00)",
+          uncertain: true,
+          confidenceLabel: "Rõ hướng xử lý · Thiếu người nhận việc",
+          explanation: "Câu gốc nêu rõ hướng thử cache tạm và mốc trước demo thứ Sáu, nhưng chưa chỉ định ai thực hiện. AI giữ 'Chưa chốt' để bạn xác nhận."
+        }
+      },
+      {
+        id: 1,
+        code: "#02",
+        speaker: "Lan",
+        time: "16:20",
+        text: "Lan: Mình sẽ hỏi cô số mẫu khảo sát tối thiểu và báo nhóm trước 17:00 thứ Năm.",
+        aiSuggestion: {
+          kind: "Việc cần làm",
+          text: "Hỏi cô số mẫu khảo sát tối thiểu và báo lại cho nhóm",
+          owner: "Lan",
+          due: "Trước 17:00 Thứ Năm",
+          uncertain: false,
+          confidenceLabel: "Căn cứ rõ ràng (Người làm & Hạn)",
+          explanation: "Lan trực tiếp nhận việc và nêu rõ mốc báo lại trước 17:00 thứ Năm."
+        }
+      },
+      {
+        id: 2,
+        code: "#03",
+        speaker: "An",
+        time: "16:28",
+        text: "An gửi bản nháp slide cho Bình trước 12:00 thứ Năm.",
+        aiSuggestion: {
+          kind: "Việc cần làm",
+          text: "Gửi bản nháp slide thuyết trình cho Bình xem chéo",
+          owner: "An",
+          due: "Trước 12:00 Thứ Năm",
+          uncertain: false,
+          confidenceLabel: "Căn cứ rõ ràng (Người làm & Hạn)",
+          explanation: "Câu gốc nêu rõ người thực hiện là An, người nhận là Bình và hạn trước 12:00 thứ Năm."
+        }
+      },
+      {
+        id: 3,
+        code: "#04",
+        speaker: "Ghi chú 04",
+        time: "16:39",
+        text: "Nếu không kịp thì ẩn bộ lọc nâng cao.",
+        aiSuggestion: {
+          kind: "Cần xác nhận",
+          text: "Xác nhận điều kiện khi nào ẩn bộ lọc nâng cao và ai quyết định",
+          owner: "Chưa chốt (cần hỏi nhóm)",
+          due: "Chưa nêu",
+          uncertain: true,
+          confidenceLabel: "Độ chắc chắn thấp · Câu điều kiện mơ hồ",
+          explanation: "Câu gốc dùng từ 'Nếu không kịp' — đây mới là phương án dự phòng, chưa phải quyết định đã chốt và không có người phụ trách hay hạn. AI đề xuất gắn nhãn 'Cần xác nhận'."
+        }
+      }
+    ];
+
+    let state = {
+      selectedIdx: 0,
+      loadingIdx: null,
+      openPopoverIdx: null,
+      editingItemId: null,
+      items: [],
+      history: []
+    };
+    let loadingTimer = null;
+    let toastTimer = null;
+
+    function pushHistory() {
+      state.history.push(JSON.stringify({
+        items: state.items,
+        openPopoverIdx: state.openPopoverIdx
+      }));
+      updateUndoBtn();
+    }
+
+    function updateUndoBtn() {
+      const btn = document.getElementById("undoBtn");
+      btn.disabled = state.history.length === 0;
+      btn.textContent = `↶ Hoàn tác (${state.history.length})`;
+    }
+
+    function undoLast() {
+      if (!state.history.length) return;
+      const prev = JSON.parse(state.history.pop());
+      state.items = prev.items;
+      state.openPopoverIdx = prev.openPopoverIdx;
+      state.editingItemId = null;
+      updateUndoBtn();
+      renderAll();
+      showToast("Đã hoàn tác thao tác vừa rồi.");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function esc(str) {
+      const d = document.createElement("div");
+      d.textContent = str == null ? "" : String(str);
+      return d.innerHTML;
+    }
+
+    function selectUtterance(idx) {
+      state.selectedIdx = idx;
+      document.getElementById("fSource").value = String(idx);
+      renderUtterances();
+    }
+
+    function askCopilot(idx) {
+      clearTimeout(loadingTimer);
+      state.selectedIdx = idx;
+      state.loadingIdx = idx;
+      state.openPopoverIdx = null;
+      document.getElementById("fSource").value = String(idx);
+      renderUtterances();
+      loadingTimer = setTimeout(() => {
+        state.loadingIdx = null;
+        state.openPopoverIdx = idx;
+        renderUtterances();
+      }, 550);
+    }
+
+    function stopCopilot() {
+      clearTimeout(loadingTimer);
+      state.loadingIdx = null;
+      renderUtterances();
+      showToast("Đã dừng phân tích Copilot.");
+    }
+
+    function dismissPopover() {
+      state.openPopoverIdx = null;
+      renderUtterances();
+      showToast("Đã đóng gợi ý AI — giữ nguyên dữ liệu của bạn.");
+    }
+
+    function fillFormFromSuggestion(idx) {
+      const sug = FIXTURE[idx].aiSuggestion;
+      document.getElementById("fKind").value = sug.kind;
+      document.getElementById("fSource").value = String(idx);
+      document.getElementById("fText").value = sug.text;
+      document.getElementById("fOwner").value = sug.owner;
+      document.getElementById("fDue").value = sug.due;
+      document.getElementById("formHelper").textContent = `Đã điền gợi ý từ ${FIXTURE[idx].code} vào form — bạn có thể sửa lại trước khi bấm Thêm.`;
+      document.getElementById("fText").focus();
+      showToast("Đã đưa gợi ý vào form để bạn kiểm tra và chỉnh sửa.");
+    }
+
+    function addDirectFromSuggestion(idx) {
+      pushHistory();
+      const sug = FIXTURE[idx].aiSuggestion;
+      state.items.push({
+        id: Date.now() + Math.random(),
+        kind: sug.kind,
+        sourceIdx: idx,
+        text: sug.text,
+        owner: sug.owner,
+        due: sug.due,
+        origin: "Gợi ý Copilot (người dùng duyệt)"
+      });
+      state.openPopoverIdx = null;
+      renderAll();
+      showToast(`Đã thêm mục từ ${FIXTURE[idx].code} vào biên bản.`);
+    }
+
+    function clearForm() {
+      state.editingItemId = null;
+      document.getElementById("formHeading").textContent = "Soạn mục mới (Thủ công hoặc từ gợi ý Copilot)";
+      document.getElementById("submitItemBtn").textContent = "+ Thêm vào biên bản";
+      document.getElementById("fKind").value = "Việc cần làm";
+      document.getElementById("fText").value = "";
+      document.getElementById("fOwner").value = "Chưa chốt (cần hỏi nhóm)";
+      document.getElementById("fDue").value = "Chưa nêu";
+      document.getElementById("formHelper").textContent = "Bạn có thể tự nhập trực tiếp mà không cần gọi AI.";
+    }
+
+    function saveFormItem() {
+      const text = document.getElementById("fText").value.trim();
+      if (!text) {
+        showToast("Vui lòng nhập nội dung quyết định hoặc đầu việc.");
+        document.getElementById("fText").focus();
+        return;
+      }
+      const kind = document.getElementById("fKind").value;
+      const sourceIdx = Number(document.getElementById("fSource").value);
+      const owner = document.getElementById("fOwner").value;
+      const due = document.getElementById("fDue").value.trim() || "Chưa nêu";
+
+      pushHistory();
+      if (state.editingItemId !== null) {
+        const target = state.items.find(x => x.id === state.editingItemId);
+        if (target) {
+          target.kind = kind;
+          target.sourceIdx = sourceIdx;
+          target.text = text;
+          target.owner = owner;
+          target.due = due;
+          target.origin = "Đã chỉnh sửa trực tiếp";
+        }
+        state.editingItemId = null;
+        showToast("Đã cập nhật mục trong biên bản.");
+      } else {
+        state.items.push({
+          id: Date.now() + Math.random(),
+          kind,
+          sourceIdx,
+          text,
+          owner,
+          due,
+          origin: "Người dùng nhập/xác nhận"
+        });
+        showToast("Đã thêm mục vào biên bản.");
+      }
+      clearForm();
+      renderAll();
+    }
+
+    function editSavedItem(id) {
+      const item = state.items.find(x => x.id === id);
+      if (!item) return;
+      state.editingItemId = id;
+      document.getElementById("formHeading").textContent = "Đang chỉnh sửa mục đã chọn";
+      document.getElementById("submitItemBtn").textContent = "✓ Cập nhật mục này";
+      document.getElementById("fKind").value = item.kind;
+      document.getElementById("fSource").value = String(item.sourceIdx);
+      document.getElementById("fText").value = item.text;
+      document.getElementById("fOwner").value = item.owner;
+      document.getElementById("fDue").value = item.due;
+      document.getElementById("fText").focus();
+      showToast("Đang sửa mục trên form.");
+    }
+
+    function deleteSavedItem(id) {
+      pushHistory();
+      state.items = state.items.filter(x => x.id !== id);
+      if (state.editingItemId === id) clearForm();
+      renderAll();
+      showToast("Đã xoá mục khỏi biên bản.");
+    }
+
+    function highlightSource(idx) {
+      state.selectedIdx = idx;
+      renderUtterances();
+      const el = document.getElementById(`utt-${idx}`);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        el.classList.add("flash-source");
+        setTimeout(() => el.classList.remove("flash-source"), 1600);
+      }
+    }
+
+    function kindBadgeClass(kind) {
+      if (kind === "Quyết định") return "badge-kind-decision";
+      if (kind === "Cần xác nhận") return "badge-kind-confirm";
+      return "badge-kind-task";
+    }
+
+    function renderUtterances() {
+      const box = document.getElementById("utteranceList");
+      box.innerHTML = FIXTURE.map((u, idx) => {
+        const isSelected = state.selectedIdx === idx;
+        const isLoading = state.loadingIdx === idx;
+        const isOpen = state.openPopoverIdx === idx;
+        const sug = u.aiSuggestion;
+        return `
+          <article class="utterance ${isSelected ? "selected" : ""}" id="utt-${idx}">
+            <div class="utt-top">
+              <span class="utt-speaker">
+                <span class="utt-num">${esc(u.code)}</span>
+                <span>${esc(u.speaker)}</span>
+              </span>
+              <span class="utt-time">${esc(u.time)}</span>
+            </div>
+            <p class="utt-text">“${esc(u.text)}”</p>
+            <div class="utt-actions">
+              <button class="btn btn-sm" type="button" onclick="selectUtterance(${idx})">
+                ${isSelected ? "✓ Đang chọn làm nguồn" : "Chọn làm nguồn cho form"}
+              </button>
+              ${isLoading
+                ? `<button class="btn btn-sm btn-danger" type="button" onclick="stopCopilot()">⏹ Dừng phân tích</button>
+                   <span style="font-size:12px; color:var(--ai);">Đang đọc riêng đoạn ${esc(u.code)}...</span>`
+                : `<button class="btn btn-sm btn-ai" type="button" onclick="askCopilot(${idx})">✨ Hỏi Copilot về câu này</button>`
+              }
+            </div>
+            ${isOpen ? `
+              <div class="copilot-popover ${sug.uncertain ? "uncertain" : ""}">
+                <div class="copilot-head">
+                  <strong style="color:${sug.uncertain ? "var(--warn)" : "var(--ai)"};">✨ Gợi ý tại chỗ cho riêng ${esc(u.code)}</strong>
+                  <span class="badge ${sug.uncertain ? "badge-warn" : "badge-ok"}">${esc(sug.confidenceLabel)}</span>
+                </div>
+                <div style="font-size:12.5px; color:var(--text-muted);">${esc(sug.explanation)}</div>
+                <div class="copilot-grid">
+                  <div><span>Đề xuất phân loại</span><strong>${esc(sug.kind)}</strong></div>
+                  <div><span>Căn cứ trích dẫn</span><strong>${esc(u.code)} · ${esc(u.speaker)}</strong></div>
+                  <div><span>Người phụ trách</span><strong>${esc(sug.owner)}</strong></div>
+                  <div><span>Thời hạn</span><strong>${esc(sug.due)}</strong></div>
+                  <div style="grid-column: 1 / -1;"><span>Nội dung gợi ý</span><strong>${esc(sug.text)}</strong></div>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button class="btn btn-sm btn-primary" type="button" onclick="addDirectFromSuggestion(${idx})">+ Thêm thẳng vào biên bản</button>
+                  <button class="btn btn-sm" type="button" onclick="fillFormFromSuggestion(${idx})">✎ Đưa sang form để sửa trước</button>
+                  <button class="btn btn-sm" type="button" onclick="dismissPopover()">Bỏ qua gợi ý</button>
+                </div>
+              </div>
+            ` : ""}
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderSavedList() {
+      const box = document.getElementById("savedList");
+      document.getElementById("countBadge").textContent = `${state.items.length} mục đã ghi`;
+      if (!state.items.length) {
+        box.innerHTML = `<div class="empty-box">Chưa có mục nào trong biên bản.<br>Hãy tự gõ ở form phía trên hoặc bấm <strong>“✨ Hỏi Copilot về câu này”</strong> ở từng đoạn ghi chú bên trái.</div>`;
+        return;
+      }
+      box.innerHTML = state.items.map(item => {
+        const src = FIXTURE[item.sourceIdx];
+        const isConfirm = item.kind === "Cần xác nhận" || item.owner.includes("Chưa chốt");
+        return `
+          <article class="saved-item ${isConfirm ? "needs-confirm" : ""}">
+            <div class="saved-top">
+              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                <span class="badge ${kindBadgeClass(item.kind)}">${esc(item.kind)}</span>
+                <span style="font-size:11.5px; color:var(--text-soft);">${esc(item.origin)}</span>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-sm" type="button" onclick="editSavedItem(${item.id})">✎ Sửa</button>
+                <button class="btn btn-sm btn-danger" type="button" onclick="deleteSavedItem(${item.id})">Xoá</button>
+              </div>
+            </div>
+            <div class="saved-title">${esc(item.text)}</div>
+            <div class="saved-meta">
+              <span>👤 Người phụ trách: <strong>${esc(item.owner)}</strong></span>
+              <span>⏰ Hạn: <strong>${esc(item.due)}</strong></span>
+            </div>
+            <button class="source-link" type="button" onclick="highlightSource(${item.sourceIdx})">
+              🔍 Đối chiếu nguồn ${esc(src.code)}: “${esc(src.text)}”
+            </button>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function openPreviewModal() {
+      const modal = document.getElementById("previewModal");
+      const content = document.getElementById("previewContent");
+      document.getElementById("saveSuccessBanner").style.display = "none";
+      if (!state.items.length) {
+        content.innerHTML = `<div class="empty-box">Biên bản hiện đang trống. Hãy thêm ít nhất một mục trước khi lưu.</div>`;
+        document.getElementById("confirmSaveBtn").disabled = true;
+      } else {
+        document.getElementById("confirmSaveBtn").disabled = false;
+        content.innerHTML = state.items.map(item => {
+          const src = FIXTURE[item.sourceIdx];
+          return `
+            <div style="padding:11px 13px; border:1px solid var(--border); border-radius:10px; background:var(--surface-subtle);">
+              <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:4px;">
+                <span class="badge ${kindBadgeClass(item.kind)}">${esc(item.kind)}</span>
+                <span style="font-size:12px; color:var(--text-soft);">Nguồn ${esc(src.code)}</span>
+              </div>
+              <div style="font-weight:650; margin-bottom:4px;">${esc(item.text)}</div>
+              <div style="font-size:12.5px; color:var(--text-muted);">Người phụ trách: <strong>${esc(item.owner)}</strong> · Hạn: <strong>${esc(item.due)}</strong></div>
+            </div>
+          `;
+        }).join("");
+      }
+      modal.classList.add("open");
+    }
+
+    function closePreviewModal() {
+      document.getElementById("previewModal").classList.remove("open");
+    }
+
+    function confirmFinalSave() {
+      document.getElementById("saveSuccessBanner").style.display = "block";
+      showToast("Đã lưu biên bản Option A thành công!");
+    }
+
+    function resetPrototype() {
+      clearTimeout(loadingTimer);
+      state = {
+        selectedIdx: 0,
+        loadingIdx: null,
+        openPopoverIdx: null,
+        editingItemId: null,
+        items: [],
+        history: []
+      };
+      clearForm();
+      updateUndoBtn();
+      renderAll();
+      showToast("Đã đặt lại Option A về trạng thái ban đầu.");
+    }
+
+    function renderAll() {
+      renderUtterances();
+      renderSavedList();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>

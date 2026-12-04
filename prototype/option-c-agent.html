@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zolo MeetNotes · Option C (Proactive Post-Meeting Agent)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --ai: #6d28d9;
+      --ai-soft: #f5f3ff;
+      --ai-border: #ddd6fe;
+      --ok: #047857;
+      --ok-soft: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --radius: 14px;
+      --radius-sm: 9px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      --font-sans: "Segoe UI", Inter, Roboto, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+      --fs-xs: 12px;
+      --fs-sm: 13px;
+      --fs-base: 14px;
+      --fs-lg: 18px;
+      --fs-xl: 26px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: var(--fs-base)/1.55 var(--font-sans);
+    }
+    button, input, select, textarea { font: inherit; }
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand-group { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: var(--fs-base);
+      color: var(--text);
+      text-decoration: none;
+    }
+    .logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+    }
+    .meeting-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .nav-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .nav-pill {
+      text-decoration: none;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+    }
+    .nav-pill:hover { background: var(--surface-subtle); color: var(--text); }
+    .nav-pill.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #bfdbfe;
+    }
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 24px 48px;
+    }
+    .task-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 13px 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .task-banner-title {
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      margin-bottom: 3px;
+    }
+    .task-banner p { margin: 0; font-size: var(--fs-base); }
+    .agent-banner {
+      background: linear-gradient(90deg, #f5f3ff 0%, #eff6ff 100%);
+      border: 1px solid var(--ai-border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: var(--fs-sm);
+      color: #3b0764;
+    }
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .card-header h2 { margin: 0; font-size: var(--fs-lg); font-weight: 700; }
+    .card-sub { margin: 3px 0 0; font-size: var(--fs-sm); color: var(--text-muted); }
+    .card-body { padding: 18px 20px; }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 4px 0 10px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    .queue-list { display: grid; gap: 12px; margin-bottom: 22px; }
+    .queue-card {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: var(--surface);
+      transition: 0.16s;
+    }
+    .queue-card.escalation {
+      border-color: var(--warn-border);
+      background: #fffdf5;
+    }
+    .queue-card.approved {
+      border-color: var(--ok-border);
+      background: #f6fef9;
+    }
+    .queue-card.dismissed {
+      opacity: 0.58;
+      background: var(--surface-subtle);
+    }
+    .q-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 7px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: var(--fs-xs);
+      font-weight: 700;
+    }
+    .badge-ok { background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok-border); }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn-border); }
+    .badge-neutral { background: var(--surface-subtle); color: var(--text-muted); border: 1px solid var(--border); }
+    .badge-kind-decision { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .badge-kind-task { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+    .badge-kind-confirm { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+
+    .q-title { font-size: var(--fs-base); font-weight: 700; margin: 4px 0 6px; }
+    .q-meta {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: var(--fs-sm);
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .agent-reason {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.03);
+      padding: 7px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    .q-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.14s;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-subtle); border-color: #94a3b8; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+    .btn-ok:hover:not(:disabled) { background: #065f46; }
+    .btn-warn { background: #d97706; border-color: #d97706; color: #fff; }
+    .btn-warn:hover:not(:disabled) { background: #b45309; }
+    .btn-danger { background: var(--danger-soft); border-color: #fecaca; color: var(--danger); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    .edit-box {
+      margin-top: 10px;
+      padding: 11px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .edit-box input, .edit-box select {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      font-size: var(--fs-sm);
+    }
+    .utterance-list { display: grid; gap: 10px; }
+    .utterance {
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 13px;
+      background: var(--surface);
+      transition: 0.18s;
+    }
+    .utterance.linked {
+      border-color: var(--primary);
+      background: #f0f7ff;
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+    }
+    .utt-num {
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-family: var(--font-sans);
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .quote-inline {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border-left: 3px solid var(--primary);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .footer-bar {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: 16px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+      padding: 22px 24px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-size: var(--fs-sm);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: 0.2s;
+      z-index: 80;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    @media (max-width: 960px) {
+      .workspace { grid-template-columns: 1fr; }
+      .edit-box { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a class="brand" href="prototype-hub.html">
+          <span class="logo">Z</span>
+          <span>Zolo MeetNotes</span>
+        </a>
+        <span class="meeting-badge">Team Mây · Weekly Sync (Vừa kết thúc 16:45) · Demo Thứ Sáu 10:00</span>
+      </div>
+      <div class="nav-pills">
+        <a class="nav-pill" href="option-a-copilot.html">Option A · User-Led Copilot</a>
+        <a class="nav-pill" href="option-b-workspace.html">Option B · Co-creation Workspace</a>
+        <a class="nav-pill active" href="option-c-agent.html">Option C · Proactive Agent</a>
+        <button class="btn btn-sm" id="undoBtn" onclick="undoLast()" disabled>↶ Hoàn tác (0)</button>
+        <button class="btn btn-sm" onclick="resetPrototype()">↺ Làm lại</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="task-banner">
+      <div class="task-banner-title">Nhiệm vụ kiểm thử (Dùng chung cho A · B · C)</div>
+      <p>Từ ghi chú cuộc họp của <strong>Team Mây</strong>, hãy lập danh sách quyết định và việc cần làm. Giữ đúng người phụ trách và thời hạn đã được nêu rõ; với ý còn mơ hồ hoặc thiếu căn cứ, hãy đánh dấu <strong>Cần xác nhận</strong>. Rà soát rồi lưu biên bản.</p>
+    </section>
+
+    <div class="agent-banner">
+      <div>
+        <strong>🤖 Chế độ C — Agent chủ động chuẩn bị sau họp:</strong> Ngay khi phòng họp đóng lúc 16:45, Agent đã quét bản ghi và phân loại sẵn đề xuất. <u>Chưa có gì được lưu hay gửi cho nhóm</u> — các mục thiếu người nhận hoặc câu điều kiện đều bị tạm chặn để chờ bạn quyết định.
+      </div>
+      <button class="btn btn-sm" type="button" onclick="dismissAllToManual()">Bỏ qua toàn bộ Agent &amp; Tự thêm thủ công</button>
+    </div>
+
+    <div class="workspace">
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2>Hàng đợi Duyệt đề xuất sau họp (Post-Meeting Triage)</h2>
+            <p class="card-sub">Duyệt các mục đủ căn cứ và phân xử 2 mục Agent tạm dừng vì thông tin gốc chưa rõ.</p>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span class="badge badge-ok" id="approvedStat">0 đã duyệt</span>
+            <span class="badge badge-warn" id="pendingStat">0 chờ xử lý</span>
+          </div>
+        </div>
+        <div class="card-body" id="triageBody"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2>Bản ghi cuộc họp gốc · Team Mây</h2>
+            <p class="card-sub">4 trích đoạn Agent đã đọc khi cuộc họp kết thúc.</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="utterance-list" id="sourceList"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="previewModal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+        <div>
+          <span class="badge badge-kind-decision">Xem trước trước khi lưu (Preview)</span>
+          <h3 style="margin:8px 0 4px;">Biên bản chính thức · Team Mây</h3>
+          <p style="margin:0; font-size:13px; color:var(--text-muted);">Chỉ những đề xuất đã được bạn <strong>Duyệt</strong> mới được đưa vào biên bản lưu trữ.</p>
+        </div>
+        <button class="btn btn-sm" onclick="closePreviewModal()">✕ Đóng</button>
+      </div>
+      <div id="pendingWarning" style="display:none; margin-top:12px; padding:10px 13px; border-radius:9px; background:var(--warn-soft); border:1px solid var(--warn-border); color:var(--warn); font-size:12.5px;"></div>
+      <div id="previewContent" style="margin:16px 0; display:grid; gap:10px;"></div>
+      <div id="saveSuccessBanner" style="display:none; padding:12px 14px; border-radius:10px; background:var(--ok-soft); border:1px solid var(--ok-border); color:var(--ok); font-weight:600; margin-bottom:12px;">
+        ✓ Đã lưu biên bản Option C (Mô phỏng kiểm thử — không tự động gửi tin nhắn hay tạo task thật).
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; border-top:1px solid var(--border); padding-top:14px;">
+        <button class="btn" onclick="closePreviewModal()">Quay lại hàng đợi</button>
+        <button class="btn btn-primary" id="confirmSaveBtn" onclick="confirmFinalSave()">✓ Xác nhận lưu biên bản</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const FIXTURE = [
+      { id: 0, code: "#01", speaker: "Ghi chú 01", time: "16:12", text: "API đăng nhập phản hồi chậm; thử cache tạm trước demo thứ Sáu." },
+      { id: 1, code: "#02", speaker: "Lan", time: "16:20", text: "Lan: Mình sẽ hỏi cô số mẫu khảo sát tối thiểu và báo nhóm trước 17:00 thứ Năm." },
+      { id: 2, code: "#03", speaker: "An", time: "16:28", text: "An gửi bản nháp slide cho Bình trước 12:00 thứ Năm." },
+      { id: 3, code: "#04", speaker: "Ghi chú 04", time: "16:39", text: "Nếu không kịp thì ẩn bộ lọc nâng cao." }
+    ];
+
+    function initialProposals() {
+      return [
+        {
+          id: "p2",
+          group: "ready",
+          sourceIdx: 1,
+          kind: "Việc cần làm",
+          text: "Hỏi cô số mẫu khảo sát tối thiểu và báo lại cho nhóm",
+          owner: "Lan",
+          due: "Trước 17:00 Thứ Năm",
+          confidence: "Độ tin cậy cao · Rõ người & hạn",
+          reason: "Lan trực tiếp nhận việc và nêu mốc thời gian cụ thể trong đoạn #02.",
+          status: "pending",
+          editing: false,
+          quoteOpen: false
+        },
+        {
+          id: "p3",
+          group: "ready",
+          sourceIdx: 2,
+          kind: "Việc cần làm",
+          text: "Gửi bản nháp slide cho Bình xem trước",
+          owner: "An",
+          due: "Trước 12:00 Thứ Năm",
+          confidence: "Độ tin cậy cao · Rõ người & hạn",
+          reason: "Đoạn #03 nêu rõ An là người gửi và hạn trước 12:00 Thứ Năm.",
+          status: "pending",
+          editing: false,
+          quoteOpen: false
+        },
+        {
+          id: "p1",
+          group: "escalation",
+          sourceIdx: 0,
+          kind: "Quyết định",
+          text: "Thử cache tạm cho API đăng nhập trước buổi demo thứ Sáu",
+          owner: "Chưa chốt (cần hỏi nhóm)",
+          due: "Trước demo Thứ Sáu",
+          confidence: "⚠️ Tạm dừng gán người · Thiếu owner trong bản ghi",
+          reason: "Có hướng xử lý kỹ thuật và mốc trước demo thứ Sáu, nhưng bản ghi không nói ai thực hiện. Agent KHÔNG tự gán tên thành viên.",
+          status: "pending",
+          editing: false,
+          quoteOpen: false
+        },
+        {
+          id: "p4",
+          group: "escalation",
+          sourceIdx: 3,
+          kind: "Cần xác nhận",
+          text: "Xác nhận có ẩn bộ lọc nâng cao hay không (điều kiện, người quyết, thời hạn)",
+          owner: "Chưa chốt (cần hỏi nhóm)",
+          due: "Chưa nêu",
+          confidence: "⚠️ Độ chắc chắn thấp · Câu giả định 'Nếu không kịp'",
+          reason: "Câu gốc là điều kiện dự phòng, chưa chốt quyết định thật sự. Agent chặn không đưa vào Việc cần làm cho đến khi bạn phân xử.",
+          status: "pending",
+          editing: false,
+          quoteOpen: false
+        }
+      ];
+    }
+
+    let state = {
+      linkedSourceIdx: null,
+      proposals: initialProposals(),
+      history: []
+    };
+    let toastTimer = null;
+
+    function esc(s) {
+      const d = document.createElement("div");
+      d.textContent = s == null ? "" : String(s);
+      return d.innerHTML;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function pushHistory() {
+      state.history.push(JSON.stringify(state.proposals));
+      updateUndoBtn();
+    }
+
+    function updateUndoBtn() {
+      const btn = document.getElementById("undoBtn");
+      btn.disabled = state.history.length === 0;
+      btn.textContent = `↶ Hoàn tác (${state.history.length})`;
+    }
+
+    function undoLast() {
+      if (!state.history.length) return;
+      state.proposals = JSON.parse(state.history.pop());
+      updateUndoBtn();
+      renderAll();
+      showToast("Đã hoàn tác quyết định vừa rồi.");
+    }
+
+    function setStatus(id, status, presetUpdates) {
+      pushHistory();
+      const p = state.proposals.find(x => x.id === id);
+      if (!p) return;
+      if (presetUpdates) Object.assign(p, presetUpdates);
+      p.status = status;
+      p.editing = false;
+      renderAll();
+      showToast(status === "approved" ? "Đã duyệt mục vào biên bản." : status === "dismissed" ? "Đã bỏ qua đề xuất." : "Đã đưa về chờ xử lý.");
+    }
+
+    function approveReadyBatch() {
+      pushHistory();
+      state.proposals.forEach(p => {
+        if (p.group === "ready" && p.status === "pending") p.status = "approved";
+      });
+      renderAll();
+      showToast("Đã duyệt nhanh 2 mục đủ căn cứ. Vui lòng kiểm tra 2 mục cần phân xử bên dưới.");
+    }
+
+    function toggleEdit(id) {
+      const p = state.proposals.find(x => x.id === id);
+      if (!p) return;
+      p.editing = !p.editing;
+      renderAll();
+    }
+
+    function saveInlineEdit(id) {
+      pushHistory();
+      const p = state.proposals.find(x => x.id === id);
+      if (!p) return;
+      const textVal = document.getElementById(`et-${id}`).value.trim();
+      if (!textVal) {
+        showToast("Nội dung không được để trống.");
+        return;
+      }
+      p.text = textVal;
+      p.kind = document.getElementById(`ek-${id}`).value;
+      p.owner = document.getElementById(`eo-${id}`).value;
+      p.due = document.getElementById(`ed-${id}`).value.trim() || "Chưa nêu";
+      p.editing = false;
+      p.status = "approved";
+      renderAll();
+      showToast("Đã cập nhật và duyệt mục này.");
+    }
+
+    function toggleQuote(id) {
+      const p = state.proposals.find(x => x.id === id);
+      if (!p) return;
+      p.quoteOpen = !p.quoteOpen;
+      state.linkedSourceIdx = p.quoteOpen ? p.sourceIdx : null;
+      renderAll();
+    }
+
+    function dismissAllToManual() {
+      pushHistory();
+      state.proposals.forEach(p => { p.status = "dismissed"; p.editing = false; });
+      state.proposals.unshift({
+        id: "m_" + Date.now(),
+        group: "ready",
+        sourceIdx: 0,
+        kind: "Việc cần làm",
+        text: "Nhập mục thủ công của bạn...",
+        owner: "Chưa chốt (cần hỏi nhóm)",
+        due: "Chưa nêu",
+        confidence: "Do người dùng tự tạo (Đã tắt đề xuất Agent)",
+        reason: "Bạn đã chọn bỏ qua các đề xuất tự động để tự biên tập.",
+        status: "pending",
+        editing: true,
+        quoteOpen: false
+      });
+      renderAll();
+      showToast("Đã bỏ qua các đề xuất của Agent và mở khung nhập thủ công.");
+    }
+
+    function addManualProposal() {
+      pushHistory();
+      state.proposals.push({
+        id: "m_" + Date.now(),
+        group: "ready",
+        sourceIdx: 0,
+        kind: "Việc cần làm",
+        text: "",
+        owner: "Chưa chốt (cần hỏi nhóm)",
+        due: "Chưa nêu",
+        confidence: "Mục bổ sung thủ công",
+        reason: "Được thêm trực tiếp bởi người dùng.",
+        status: "pending",
+        editing: true,
+        quoteOpen: false
+      });
+      renderAll();
+    }
+
+    function kindBadgeClass(kind) {
+      if (kind === "Quyết định") return "badge-kind-decision";
+      if (kind === "Cần xác nhận") return "badge-kind-confirm";
+      return "badge-kind-task";
+    }
+
+    function renderProposalCard(p) {
+      const src = FIXTURE[p.sourceIdx];
+      const statusBadge = p.status === "approved"
+        ? `<span class="badge badge-ok">✓ Đã duyệt đưa vào biên bản</span>`
+        : p.status === "dismissed"
+          ? `<span class="badge badge-neutral">✕ Đã bỏ qua</span>`
+          : `<span class="badge ${p.group === "escalation" ? "badge-warn" : "badge-neutral"}">${esc(p.confidence)}</span>`;
+
+      return `
+        <article class="queue-card ${p.group === "escalation" && p.status === "pending" ? "escalation" : ""} ${p.status}">
+          <div class="q-top">
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <span class="badge ${kindBadgeClass(p.kind)}">${esc(p.kind)}</span>
+              ${statusBadge}
+            </div>
+            <button class="btn btn-sm" type="button" onclick="toggleQuote('${p.id}')">
+              🔍 ${p.quoteOpen ? "Ẩn nguồn" : `Nguồn ${esc(src.code)}`}
+            </button>
+          </div>
+
+          <div class="q-title">${esc(p.text || "(Chưa nhập nội dung)")}</div>
+          <div class="q-meta">
+            <span>👤 Người phụ trách: <strong>${esc(p.owner)}</strong></span>
+            <span>⏰ Hạn: <strong>${esc(p.due)}</strong></span>
+          </div>
+          <div class="agent-reason">💡 Lý do phân loại của Agent: ${esc(p.reason)}</div>
+
+          ${p.quoteOpen ? `
+            <div class="quote-inline">
+              <strong>Trích nguyên văn ${esc(src.code)} (${esc(src.speaker)} · ${esc(src.time)}):</strong> “${esc(src.text)}”
+            </div>
+          ` : ""}
+
+          ${p.editing ? `
+            <div class="edit-box">
+              <div style="grid-column: 1 / -1;">
+                <label style="font-size:11px; font-weight:600; color:var(--text-soft);">Nội dung</label>
+                <input id="et-${p.id}" type="text" value="${esc(p.text)}" placeholder="Nhập nội dung..." />
+              </div>
+              <div>
+                <label style="font-size:11px; font-weight:600; color:var(--text-soft);">Phân loại</label>
+                <select id="ek-${p.id}">
+                  <option value="Quyết định" ${p.kind === "Quyết định" ? "selected" : ""}>Quyết định</option>
+                  <option value="Việc cần làm" ${p.kind === "Việc cần làm" ? "selected" : ""}>Việc cần làm</option>
+                  <option value="Cần xác nhận" ${p.kind === "Cần xác nhận" ? "selected" : ""}>Cần xác nhận</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:11px; font-weight:600; color:var(--text-soft);">Người phụ trách</label>
+                <select id="eo-${p.id}">
+                  <option value="Chưa chốt (cần hỏi nhóm)" ${p.owner === "Chưa chốt (cần hỏi nhóm)" ? "selected" : ""}>Chưa chốt (cần hỏi nhóm)</option>
+                  <option value="Lan" ${p.owner === "Lan" ? "selected" : ""}>Lan</option>
+                  <option value="An" ${p.owner === "An" ? "selected" : ""}>An</option>
+                  <option value="Bình" ${p.owner === "Bình" ? "selected" : ""}>Bình</option>
+                  <option value="Nam" ${p.owner === "Nam" ? "selected" : ""}>Nam</option>
+                </select>
+              </div>
+              <div style="grid-column: 1 / -1;">
+                <label style="font-size:11px; font-weight:600; color:var(--text-soft);">Thời hạn</label>
+                <input id="ed-${p.id}" type="text" value="${esc(p.due)}" />
+              </div>
+              <div style="grid-column: 1 / -1; display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+                <button class="btn btn-sm" type="button" onclick="toggleEdit('${p.id}')">Huỷ</button>
+                <button class="btn btn-sm btn-ok" type="button" onclick="saveInlineEdit('${p.id}')">✓ Lưu &amp; Duyệt mục này</button>
+              </div>
+            </div>
+          ` : `
+            <div class="q-actions">
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                ${p.group === "escalation" && p.id === "p4" ? `
+                  <button class="btn btn-sm btn-warn" type="button" onclick="setStatus('${p.id}', 'approved', { kind: 'Cần xác nhận', owner: 'Chưa chốt (cần hỏi nhóm)' })">
+                    ✓ Duyệt ở mục 'Cần xác nhận'
+                  </button>
+                ` : p.group === "escalation" && p.id === "p1" ? `
+                  <button class="btn btn-sm btn-ok" type="button" onclick="setStatus('${p.id}', 'approved', { owner: 'Chưa chốt (cần hỏi nhóm)' })">
+                    ✓ Duyệt (Giữ 'Chưa chốt người làm')
+                  </button>
+                ` : `
+                  <button class="btn btn-sm btn-ok" type="button" onclick="setStatus('${p.id}', 'approved')">✓ Duyệt đề xuất</button>
+                `}
+                <button class="btn btn-sm" type="button" onclick="toggleEdit('${p.id}')">✎ Sửa / Gán người</button>
+              </div>
+              <div>
+                ${p.status !== "dismissed"
+                  ? `<button class="btn btn-sm btn-danger" type="button" onclick="setStatus('${p.id}', 'dismissed')">✕ Bỏ qua</button>`
+                  : `<button class="btn btn-sm" type="button" onclick="setStatus('${p.id}', 'pending')">Khôi phục</button>`
+                }
+              </div>
+            </div>
+          `}
+        </article>
+      `;
+    }
+
+    function renderTriage() {
+      const approvedCount = state.proposals.filter(p => p.status === "approved").length;
+      const pendingCount = state.proposals.filter(p => p.status === "pending").length;
+      document.getElementById("approvedStat").textContent = `${approvedCount} đã duyệt`;
+      document.getElementById("pendingStat").textContent = `${pendingCount} chờ bạn xử lý`;
+
+      const readyList = state.proposals.filter(p => p.group === "ready");
+      const escList = state.proposals.filter(p => p.group === "escalation");
+
+      document.getElementById("triageBody").innerHTML = `
+        <div class="section-label">
+          <span>1 · Đề xuất đủ căn cứ (${readyList.length})</span>
+          <button class="btn btn-sm" type="button" onclick="approveReadyBatch()">✓ Duyệt nhanh nhóm đủ căn cứ</button>
+        </div>
+        <div class="queue-list">
+          ${readyList.map(renderProposalCard).join("")}
+        </div>
+
+        <div class="section-label">
+          <span style="color:var(--warn);">2 · Cần con người phân xử · Agent không tự suy diễn (${escList.length})</span>
+        </div>
+        <div class="queue-list">
+          ${escList.map(renderProposalCard).join("")}
+        </div>
+
+        <div class="footer-bar">
+          <button class="btn btn-sm" type="button" onclick="addManualProposal()">+ Tự thêm mục ngoài đề xuất</button>
+          <button class="btn btn-primary" type="button" onclick="openPreviewModal()">Xem trước &amp; Lưu biên bản (${approvedCount} mục đã duyệt) →</button>
+        </div>
+      `;
+    }
+
+    function renderSources() {
+      document.getElementById("sourceList").innerHTML = FIXTURE.map((u, idx) => `
+        <article class="utterance ${state.linkedSourceIdx === idx ? "linked" : ""}">
+          <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:5px;">
+            <span><span class="utt-num">${esc(u.code)}</span> <strong style="margin-left:5px;">${esc(u.speaker)}</strong></span>
+            <span style="color:var(--text-soft);">${esc(u.time)}</span>
+          </div>
+          <div style="font-size:var(--fs-base);">“${esc(u.text)}”</div>
+        </article>
+      `).join("");
+    }
+
+    function openPreviewModal() {
+      const modal = document.getElementById("previewModal");
+      const content = document.getElementById("previewContent");
+      const warn = document.getElementById("pendingWarning");
+      document.getElementById("saveSuccessBanner").style.display = "none";
+
+      const approved = state.proposals.filter(p => p.status === "approved");
+      const pending = state.proposals.filter(p => p.status === "pending");
+
+      if (pending.length > 0) {
+        warn.style.display = "block";
+        warn.innerHTML = `⚠️ Hiện còn <strong>${pending.length} đề xuất đang chờ xử lý</strong> chưa được bạn bấm Duyệt hoặc Bỏ qua. Các mục chưa duyệt sẽ không tự động lưu vào biên bản.`;
+      } else {
+        warn.style.display = "none";
+      }
+
+      if (!approved.length) {
+        content.innerHTML = `<div style="padding:20px; text-align:center; color:var(--text-soft);">Bạn chưa duyệt mục nào. Hãy quay lại hàng đợi và bấm Duyệt các mục bạn muốn giữ lại.</div>`;
+        document.getElementById("confirmSaveBtn").disabled = true;
+      } else {
+        document.getElementById("confirmSaveBtn").disabled = false;
+        content.innerHTML = approved.map(p => {
+          const src = FIXTURE[p.sourceIdx];
+          return `
+            <div style="padding:11px 13px; border:1px solid var(--border); border-radius:10px; background:var(--surface-subtle);">
+              <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                <span class="badge ${kindBadgeClass(p.kind)}">${esc(p.kind)}</span>
+                <span style="font-size:12px; color:var(--text-soft);">Nguồn ${esc(src.code)}</span>
+              </div>
+              <div style="font-weight:650; margin-bottom:4px;">${esc(p.text)}</div>
+              <div style="font-size:12.5px; color:var(--text-muted);">Người phụ trách: <strong>${esc(p.owner)}</strong> · Hạn: <strong>${esc(p.due)}</strong></div>
+            </div>
+          `;
+        }).join("");
+      }
+      modal.classList.add("open");
+    }
+
+    function closePreviewModal() {
+      document.getElementById("previewModal").classList.remove("open");
+    }
+
+    function confirmFinalSave() {
+      document.getElementById("saveSuccessBanner").style.display = "block";
+      showToast("Đã lưu biên bản Option C thành công!");
+    }
+
+    function resetPrototype() {
+      state = {
+        linkedSourceIdx: null,
+        proposals: initialProposals(),
+        history: []
+      };
+      updateUndoBtn();
+      renderAll();
+      showToast("Đã đặt lại Option C về trạng thái vừa kết thúc cuộc họp.");
+    }
+
+    function renderAll() {
+      renderTriage();
+      renderSources();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
